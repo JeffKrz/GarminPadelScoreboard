@@ -1,0 +1,5 @@
+# Give the logged-in user access to the nRF52840 DK / Dongle running Garmin's
+# Connect IQ "nRF52 Connectivity" firmware, so the simulator can open it from
+# inside the rootless toolbox container (which drops the dialout group).
+# Must sort before 73-seat-late.rules for TAG+="uaccess" to take effect.
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1915", ATTRS{idProduct}=="c00a", TAG+="uaccess"

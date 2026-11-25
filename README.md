@@ -61,3 +61,25 @@ toolbox run -c ciq sudo apt-get install -y libwebkit2gtk-4.0-37 libjpeg8 libusb-
 - `scripts/build-watch.sh` — build for the fēnix 8 47mm
 - `scripts/simulator.sh` — start the simulator (then run from VS Code or `monkeydo`)
 - `scripts/sideload.sh` — copy to the watch over MTP; unplug to install
+
+### Bluetooth in the simulator (nRF52840 DK)
+
+The simulator uses a Nordic board as its BLE radio. An nRF52840 DK (PCA10056)
+works with Garmin's **dongle** firmware
+(`connectivity_1.0.0_usb_with_s140_6.1.1.hex`, from the Connect IQ BLE guide):
+
+1. Connect both USB ports of the DK (debugger and nRF USB).
+2. Flash through the debugger port (drag-and-drop to the JLINK drive is not
+   supported on this probe), e.g. with [probe-rs](https://probe.rs):
+   `probe-rs download --chip nRF52840_xxAA --binary-format hex --chip-erase --verify <hex>`
+   then `probe-rs reset --chip nRF52840_xxAA`.
+3. The nRF USB port appears as "nRF52 Connectivity" (`1915:c00a`). The toolbox
+   container drops the `dialout` group, so install the uaccess rule:
+   `sudo cp tools/udev/70-nrf-connectivity.rules /etc/udev/rules.d/ && sudo udevadm control --reload && sudo udevadm trigger`
+4. Simulator → Settings → BLE Settings:
+   `/dev/serial/by-id/usb-Nordic_Semiconductor_nRF52_Connectivity_<serial>-if01`
+
+`tools/ble-scan-test/` is a minimal scanner that logs what Connect IQ reports
+for each advertiser (name, service UUIDs, manufacturer data, raw size); run it
+in the simulator to check the radio, or on the watch to check the fenix 8
+scan behaviour.
