@@ -22,6 +22,7 @@ constexpr int set_gap = 3;
 
 constexpr panel::Rgb team_colors[2] = {{0, 170, 255}, {255, 110, 0}};
 constexpr panel::Rgb divider_color{40, 40, 40};
+constexpr panel::Rgb linked_divider_color{0, 40, 160};
 constexpr panel::Rgb serve_color{255, 220, 0};
 constexpr panel::Rgb current_set_color{255, 255, 255};
 constexpr panel::Rgb finished_set_color{90, 90, 90};
@@ -55,9 +56,10 @@ void draw_half(const score::Display &score, int team) {
 
 }  // namespace
 
-void draw(const score::Display &score) {
+void draw(const score::Display &score, bool linked) {
   panel::clear();
-  panel::fill_rect(divider_x, 0, divider_width, panel::height, divider_color);
+  panel::fill_rect(divider_x, 0, divider_width, panel::height,
+                   linked ? linked_divider_color : divider_color);
   draw_half(score, 0);
   draw_half(score, 1);
 }

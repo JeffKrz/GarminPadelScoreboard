@@ -32,22 +32,50 @@ the same.
 
 On the board:
 
-- **Button A / B** step through sample scores (until the watch link exists).
+- **Button A / B** score a point for team A / B (same as the watch).
 - **Hold A while powering up** to run the panel test patterns.
-- Logs: `cat /dev/ttyACM0` (or any serial terminal).
+- The divider turns blue while the watch is connected.
+- Logs: `cat /dev/serial/by-id/usb-Raspberry_Pi_Pico_*` (BLE events, commands).
+
+Host checks (no hardware needed): `firmware/tests/run.sh` runs the scoring and
+protocol unit tests; `firmware/tools/preview.sh` renders the layout to PNGs.
 
 | File | Purpose |
 | --- | --- |
-| `src/main.cpp` | Start-up, buttons, demo states |
+| `src/main.cpp` | Start-up, main loop, buttons |
+| `src/match.*` | Padel scoring rules and undo history |
+| `src/protocol.*` | BLE command/state encoding |
+| `src/ble_link.*` | BTstack GATT server, advertising |
+| `src/padel_scoreboard.gatt` | GATT database (compiled to a header) |
 | `src/panel.*` | Hub75 panel, frame buffer and text helpers |
 | `src/scoreboard_view.*` | Score layout (one 16px row per team) |
 | `src/score.hpp` | What the panel displays |
+| `src/demo_states.hpp` | Sample scores for the layout preview |
 | `src/diagnostics.*` | Panel test patterns |
 
 The Hub75 driver must start before the CYW43 radio: it claims PIO0 state
 machines 0 and 1 and the radio takes what is left.
 
+## Bluetooth link
+
+The scoreboard is a BLE peripheral advertising as `PadelScore`; the watch
+connects as the central. The Pico holds the score; the watch sends commands
+and displays the state it gets back.
+
+| | UUID | |
+| --- | --- | --- |
+| Service | `cef10001-7c11-4556-82d9-c57138290446` | |
+| Command | `cef10002-…` | write, 1 byte: `01` point A, `02` point B, `03` undo, `04` new match |
+| State | `cef10003-…` | read + notify, 11 bytes (layout in `firmware/src/protocol.hpp`) |
+
+`tools/ble-client/padel_client.py` (needs `pip install bleak`) stands in for
+the watch from a PC: `padel_client.py a a b undo` sends commands and prints
+each score update.
+
 ## Watch app
+
+Controls: **UP** point A, **DOWN** point B, **START** undo, **hold UP** (menu)
+new match, **tap** left/right half for a point, **BACK** exit.
 
 Needs the Connect IQ SDK (via the SDK Manager) and a developer key at
 `~/.garmin/developer_key.der`. On Fedora the SDK Manager and simulator need

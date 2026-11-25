@@ -52,6 +52,12 @@ jobs:
       with:
         release: '13.3.Rel1'
 
+    - name: "Unit tests (host)"
+      shell: bash
+      run: |
+        mkdir -p $CI_PROJECT_ROOT/build
+        $CI_PROJECT_ROOT/tests/run.sh
+
     - name: "Prepare tools & dependencies"
       shell: bash
       run: |

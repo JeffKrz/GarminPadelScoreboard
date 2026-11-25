@@ -21,6 +21,9 @@ add_executable(${NAME}
     src/panel_text.cpp
     src/scoreboard_view.cpp
     src/diagnostics.cpp
+    src/match.cpp
+    src/protocol.cpp
+    src/ble_link.cpp
 )
 
 target_include_directories(${NAME} PRIVATE ${CMAKE_CURRENT_LIST_DIR}/src)
@@ -36,9 +39,14 @@ target_link_libraries(${NAME}
     pico_stdlib
     pico_graphics
     hardware_pwm
-    # Bluetooth (BTstack on the CYW43439) gets added here once the GATT
-    # server lands; it needs pico_cyw43_arch_* and pico_btstack_ble.
+    # BLE peripheral on the CYW43439; poll mode keeps BTstack on the main loop.
+    pico_cyw43_arch_none
+    pico_btstack_ble
+    pico_btstack_cyw43
 )
+
+# padel_scoreboard.h (ATT database + handle names) from the .gatt file.
+pico_btstack_make_gatt_header(${NAME} PRIVATE "${CMAKE_CURRENT_LIST_DIR}/src/padel_scoreboard.gatt")
 
 pico_add_extra_outputs(${NAME})
 

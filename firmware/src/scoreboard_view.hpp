@@ -12,7 +12,8 @@ namespace scoreboard_view {
 //   |  in the team colour           |  |                               |
 //   | • games per set (font6)       |  |   games per set (font6)       |
 //   +-------------------------------+--+-------------------------------+
-// The yellow dot marks the serving team.
-void draw(const score::Display &score);
+// The yellow dot marks the serving team; the divider turns blue while the
+// watch is connected.
+void draw(const score::Display &score, bool linked = false);
 
 }  // namespace scoreboard_view
