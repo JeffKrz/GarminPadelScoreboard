@@ -17,7 +17,8 @@ pico_sdk_init()
 
 add_executable(${NAME}
     src/main.cpp
-    src/panel.cpp
+    src/panel_hub75.cpp
+    src/panel_text.cpp
     src/scoreboard_view.cpp
     src/diagnostics.cpp
 )
