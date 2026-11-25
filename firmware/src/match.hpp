@@ -28,9 +28,17 @@ struct State {
   bool tiebreak;
   Team server;
   Team tiebreak_first_server;
+  // Which player (0 = player 1, 1 = player 2) serves the team's next
+  // service game. Teams alternate players each time they serve.
+  uint8_t next_player[2];
+  // Points played in the current game (or tiebreak): even = serve from the
+  // right, odd = from the left.
+  uint8_t game_points;
   bool finished;
   Team winner;
 };
+
+score::Side serve_side(const State &state, const Rules &rules);
 
 class Match {
  public:
@@ -39,6 +47,10 @@ class Match {
   void reset(Team first_server = Team::A);
   void point(Team team);  // Ignored once the match is finished.
   bool undo();            // False if there is nothing to undo.
+  // Corrections (undoable): the serving team's other player serves, or the
+  // other team serves. Teams may pick their serving order each set.
+  void swap_server_player();
+  void swap_serving_team();
 
   const State &state() const { return state_; }
   const Rules &rules() const { return rules_; }
@@ -58,6 +70,6 @@ class Match {
 };
 
 // Converts the match state into what the panel shows.
-score::Display to_display(const State &state);
+score::Display to_display(const State &state, const Rules &rules = {});
 
 }  // namespace padel

@@ -5,7 +5,8 @@
     tools/ble-client/padel_client.py                 # connect and watch the score
     tools/ble-client/padel_client.py a a b undo      # send commands, print each update
 
-Commands: a / b (point), undo, new.
+Commands: a / b (point), undo, new, player (other player serves),
+team (other team serves); "a*4" repeats a command.
 """
 import asyncio
 import sys
@@ -16,12 +17,12 @@ SERVICE_UUID = "cef10001-7c11-4556-82d9-c57138290446"
 COMMAND_UUID = "cef10002-7c11-4556-82d9-c57138290446"
 STATE_UUID = "cef10003-7c11-4556-82d9-c57138290446"
 
-COMMANDS = {"a": 0x01, "b": 0x02, "undo": 0x03, "new": 0x04}
+COMMANDS = {"a": 0x01, "b": 0x02, "undo": 0x03, "new": 0x04, "player": 0x05, "team": 0x06}
 REGULAR = ["0", "15", "30", "40", "AD"]
 
 
 def describe(data: bytes) -> str:
-    if len(data) < 11 or data[0] != 1:
+    if len(data) < 13 or data[0] != 2:
         return f"unexpected state packet {data.hex()}"
     flags, current_set = data[1], data[2]
     tiebreak = bool(flags & 0x01)
@@ -35,7 +36,10 @@ def describe(data: bytes) -> str:
     games_a = " ".join(str(g) for g in data[3:3 + current_set + 1])
     games_b = " ".join(str(g) for g in data[6:6 + current_set + 1])
     text = f"A {points(data[9]):>2} [{games_a}]  B {points(data[10]):>2} [{games_b}]"
-    text += f"  serve {'B' if flags & 0x04 else 'A'}"
+    serve = data[11]
+    side = "either" if serve & 0x04 else ("left" if serve & 0x02 else "right")
+    text += f"  serve {'B' if flags & 0x04 else 'A'}{2 if serve & 0x01 else 1} {side}"
+    text += f"  sets {data[12] >> 4}-{data[12] & 0x0f}"
     if tiebreak:
         text += "  tiebreak"
     if finished:
@@ -68,8 +72,17 @@ async def main(commands: list[str]) -> int:
     return 0
 
 
+def expand(args: list[str]) -> list[str]:
+    commands = []
+    for arg in args:
+        name, _, count = arg.partition("*")
+        commands += [name] * (int(count) if count else 1)
+    return commands
+
+
 if __name__ == "__main__":
-    unknown = [c for c in sys.argv[1:] if c not in COMMANDS]
+    commands = expand(sys.argv[1:])
+    unknown = [c for c in commands if c not in COMMANDS]
     if unknown:
         sys.exit(f"unknown command(s): {' '.join(unknown)}; use {', '.join(COMMANDS)}")
-    sys.exit(asyncio.run(main(sys.argv[1:])))
+    sys.exit(asyncio.run(main(commands)))

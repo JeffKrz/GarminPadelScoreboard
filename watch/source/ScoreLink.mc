@@ -27,6 +27,7 @@ class GattRequest {
 class ScoreLink extends BluetoothLowEnergy.BleDelegate {
     var status as String = "Starting";
     var score as Protocol.Score?;
+    var recorder as MatchRecorder?;
 
     private var _device as BluetoothLowEnergy.Device?;
     private var _command as BluetoothLowEnergy.Characteristic?;
@@ -183,7 +184,17 @@ class ScoreLink extends BluetoothLowEnergy.BleDelegate {
             if (decoded != null) {
                 System.println("score " + decoded.pointsA + "-" + decoded.pointsB + " games " +
                                decoded.gamesA.toString() + " " + decoded.gamesB.toString());
+                var previous = score;
                 score = decoded;
+                var matchRecorder = recorder;
+                if (matchRecorder != null) {
+                    matchRecorder.update(decoded);
+                    // Offer to save once the match is over.
+                    if (decoded.finished && (previous == null || !previous.finished) && matchRecorder.hasSession()) {
+                        WatchUi.pushView(new WatchUi.Confirmation("Save activity?"),
+                                         new SaveActivityDelegate(matchRecorder), WatchUi.SLIDE_UP);
+                    }
+                }
                 WatchUi.requestUpdate();
             }
         }

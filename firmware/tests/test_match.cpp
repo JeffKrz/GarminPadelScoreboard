@@ -197,6 +197,101 @@ void test_undo() {
   CHECK(undone == 64);
 }
 
+struct Serve {
+  Team team;
+  int player;
+  score::Side side;
+};
+
+Serve serve_of(const Match &m) {
+  const score::Display d = padel::to_display(m.state(), m.rules());
+  return {d.server, d.server_player, d.serve_side};
+}
+
+bool serves(const Match &m, Team team, int player, score::Side side) {
+  const Serve s = serve_of(m);
+  return s.team == team && s.player == player && s.side == side;
+}
+
+void test_serve_rotation_and_side() {
+  using score::Side;
+  Match m;
+  CHECK(serves(m, Team::A, 1, Side::Right));
+  m.point(Team::A);
+  CHECK(serves(m, Team::A, 1, Side::Left));
+  m.point(Team::B);
+  CHECK(serves(m, Team::A, 1, Side::Right));
+  points(m, Team::A, 3);   // 30-15, 40-15, game A: B1 serves, from the right
+  CHECK(serves(m, Team::B, 1, Side::Right));
+  game(m, Team::B);        // A2
+  CHECK(serves(m, Team::A, 2, Side::Right));
+  game(m, Team::A);        // B2
+  CHECK(serves(m, Team::B, 2, Side::Right));
+  game(m, Team::A);        // back to A1
+  CHECK(serves(m, Team::A, 1, Side::Right));
+
+  // Deuce and advantage keep alternating sides.
+  points(m, Team::A, 3);
+  points(m, Team::B, 3);   // 40-40 after 6 points: right
+  CHECK(serves(m, Team::A, 1, Side::Right));
+  m.point(Team::A);        // AD after 7: left
+  CHECK(serves(m, Team::A, 1, Side::Left));
+  m.point(Team::B);        // deuce after 8: right
+  CHECK(serves(m, Team::A, 1, Side::Right));
+}
+
+void test_golden_point_receiver_chooses() {
+  Match m(padel::Rules{true});
+  points(m, Team::A, 3);
+  points(m, Team::B, 3);
+  CHECK(serve_of(m).side == score::Side::Either);
+}
+
+void test_tiebreak_rotation() {
+  using score::Side;
+  Match m;
+  for (int i = 0; i < 6; i++) {
+    game(m, Team::A);
+    game(m, Team::B);
+  }  // 6-6; 12 games played, so the rotation is back to A1
+  CHECK(m.state().tiebreak);
+  CHECK(serves(m, Team::A, 1, Side::Right));  // one point
+  m.point(Team::A);
+  CHECK(serves(m, Team::B, 1, Side::Left));   // two points: left, right
+  m.point(Team::A);
+  CHECK(serves(m, Team::B, 1, Side::Right));
+  m.point(Team::B);
+  CHECK(serves(m, Team::A, 2, Side::Left));   // A2: left, right
+  m.point(Team::B);
+  CHECK(serves(m, Team::A, 2, Side::Right));
+  m.point(Team::A);
+  CHECK(serves(m, Team::B, 2, Side::Left));   // then B2
+}
+
+void test_serve_corrections() {
+  using score::Side;
+  Match m;
+  m.swap_serving_team();
+  CHECK(serves(m, Team::B, 1, Side::Right));
+  m.swap_server_player();
+  CHECK(serves(m, Team::B, 2, Side::Right));
+  game(m, Team::B);        // A1 next, B's following service game is B1
+  CHECK(serves(m, Team::A, 1, Side::Right));
+  game(m, Team::A);
+  CHECK(serves(m, Team::B, 1, Side::Right));
+  CHECK(m.undo());                             // undo the game-winning point
+  CHECK(serves(m, Team::A, 1, Side::Left));    // 40-0 after 3 points: left
+  for (int i = 0; i < 3 + 4; i++) {
+    CHECK(m.undo());                           // back to the start of game 1
+  }
+  CHECK(serves(m, Team::B, 2, Side::Right));
+  CHECK(m.undo());                             // undo the player swap
+  CHECK(serves(m, Team::B, 1, Side::Right));
+  CHECK(m.undo());                             // undo the team swap
+  CHECK(serves(m, Team::A, 1, Side::Right));
+  CHECK(!m.undo());
+}
+
 void test_protocol() {
   Match m(padel::Rules{true});
   games(m, Team::A, 6);
@@ -206,7 +301,7 @@ void test_protocol() {
 
   uint8_t out[protocol::state_size];
   protocol::encode_state(m.state(), m.rules(), out);
-  CHECK(out[0] == 1);
+  CHECK(out[0] == 2);
   CHECK(out[2] == 1);                                   // second set
   CHECK(out[3] == 6 && out[4] == 0 && out[5] == 0);     // team A games
   CHECK(out[6] == 0 && out[7] == 1 && out[8] == 0);     // team B games
@@ -214,6 +309,8 @@ void test_protocol() {
   CHECK(out[1] & protocol::flags::golden_point);
   CHECK(!(out[1] & protocol::flags::tiebreak));
   CHECK(((out[1] & protocol::flags::server_b) != 0) == (m.state().server == Team::B));
+  CHECK(out[12] == 0x10);                               // A won one set
+  CHECK((out[11] & protocol::serve::left) != 0);        // 3 points played
 
   CHECK(protocol::apply(m, 0x03));  // undo
   CHECK_POINTS(m, "0", "30");
@@ -221,6 +318,8 @@ void test_protocol() {
   CHECK(protocol::apply(m, 0x02));
   CHECK_POINTS(m, "15", "40");
   CHECK(!protocol::apply(m, 0x7f));
+  CHECK(protocol::apply(m, 0x05));  // other player serves
+  CHECK(protocol::apply(m, 0x06));  // other team serves
   CHECK(protocol::apply(m, 0x04));  // new match
   CHECK(m.state().games[0][0] == 0);
   CHECK(!m.undo());
@@ -237,6 +336,10 @@ int main() {
   test_tiebreak();
   test_three_sets_and_finish();
   test_undo();
+  test_serve_rotation_and_side();
+  test_golden_point_receiver_chooses();
+  test_tiebreak_rotation();
+  test_serve_corrections();
   test_protocol();
   printf("%d checks, %d failures\n", checks, failures);
   return failures == 0 ? 0 : 1;

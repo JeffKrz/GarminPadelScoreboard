@@ -19,6 +19,16 @@ void encode_state(const padel::State &state, const padel::Rules &rules, uint8_t 
   }
   out[9] = state.points[0];
   out[10] = state.points[1];
+
+  uint8_t s = 0;
+  if (state.next_player[static_cast<int>(state.server)] == 1) s |= serve::player_2;
+  switch (padel::serve_side(state, rules)) {
+    case score::Side::Left: s |= serve::left; break;
+    case score::Side::Either: s |= serve::receiver_chooses; break;
+    case score::Side::Right: break;
+  }
+  out[11] = s;
+  out[12] = static_cast<uint8_t>((state.sets_won[0] << 4) | (state.sets_won[1] & 0x0f));
 }
 
 bool apply(padel::Match &match, uint8_t command) {
@@ -34,6 +44,12 @@ bool apply(padel::Match &match, uint8_t command) {
       return true;
     case Command::NewMatch:
       match.reset();
+      return true;
+    case Command::SwapServerPlayer:
+      match.swap_server_player();
+      return true;
+    case Command::SwapServingTeam:
+      match.swap_serving_team();
       return true;
   }
   return false;

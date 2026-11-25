@@ -1,0 +1,43 @@
+<resources>
+    <strings>
+        <string id="fit_points_a">Points A</string>
+        <string id="fit_points_b">Points B</string>
+        <string id="fit_games_a">Games A</string>
+        <string id="fit_games_b">Games B</string>
+        <string id="fit_set_games_a">Set games A</string>
+        <string id="fit_set_games_b">Set games B</string>
+        <string id="fit_score">Score</string>
+        <string id="fit_sets_a">Sets A</string>
+        <string id="fit_sets_b">Sets B</string>
+        <string id="fit_winner">Winner</string>
+        <string id="fit_units_points">pts</string>
+        <string id="fit_units_games">games</string>
+        <string id="fit_units_sets">sets</string>
+        <string id="fit_units_team">team</string>
+    </strings>
+
+    <!-- Ids match MatchRecorder.mc. Garmin Connect uses this to draw charts and
+         show the lap / summary values (for apps installed from the store). -->
+    <fitContributions>
+        <fitField id="0" displayInChart="true" sortOrder="0" precision="0" chartTitle="@Strings.fit_points_a"
+                  dataLabel="@Strings.fit_points_a" unitLabel="@Strings.fit_units_points" fillColor="#00AAFF" />
+        <fitField id="1" displayInChart="true" sortOrder="1" precision="0" chartTitle="@Strings.fit_points_b"
+                  dataLabel="@Strings.fit_points_b" unitLabel="@Strings.fit_units_points" fillColor="#FF6E00" />
+        <fitField id="2" displayInChart="true" sortOrder="2" precision="0" chartTitle="@Strings.fit_games_a"
+                  dataLabel="@Strings.fit_games_a" unitLabel="@Strings.fit_units_games" fillColor="#0077CC" />
+        <fitField id="3" displayInChart="true" sortOrder="3" precision="0" chartTitle="@Strings.fit_games_b"
+                  dataLabel="@Strings.fit_games_b" unitLabel="@Strings.fit_units_games" fillColor="#CC5500" />
+        <fitField id="4" displayInActivityLaps="true" sortOrder="4" precision="0"
+                  dataLabel="@Strings.fit_set_games_a" unitLabel="@Strings.fit_units_games" />
+        <fitField id="5" displayInActivityLaps="true" sortOrder="5" precision="0"
+                  dataLabel="@Strings.fit_set_games_b" unitLabel="@Strings.fit_units_games" />
+        <fitField id="6" displayInActivitySummary="true" sortOrder="6"
+                  dataLabel="@Strings.fit_score" unitLabel="@Strings.fit_units_games" />
+        <fitField id="7" displayInActivitySummary="true" sortOrder="7" precision="0"
+                  dataLabel="@Strings.fit_sets_a" unitLabel="@Strings.fit_units_sets" />
+        <fitField id="8" displayInActivitySummary="true" sortOrder="8" precision="0"
+                  dataLabel="@Strings.fit_sets_b" unitLabel="@Strings.fit_units_sets" />
+        <fitField id="9" displayInActivitySummary="true" sortOrder="9"
+                  dataLabel="@Strings.fit_winner" unitLabel="@Strings.fit_units_team" />
+    </fitContributions>
+</resources>

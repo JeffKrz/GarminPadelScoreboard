@@ -13,13 +13,17 @@ g++ -std=c++17 -O1 -Wall -Wextra \
     "$FW/tools/preview.cpp" \
     "$FW/src/scoreboard_view.cpp" \
     "$FW/src/panel_text.cpp" \
+    "$FW/src/animations.cpp" \
     "$PIMORONI/libraries/bitmap_fonts/bitmap_fonts.cpp" \
     -o "$OUT/preview"
 
 "$OUT/preview" "$OUT"
 
-# Convert to PNG when ImageMagick is around.
+# Convert to PNG / animated GIF when ImageMagick is around.
 if command -v magick >/dev/null; then
+  for name in anim_game anim_set; do
+    magick -delay 4 -loop 0 "$OUT/${name}"_*.ppm "$OUT/$name.gif" && rm "$OUT/${name}"_*.ppm
+  done
   for ppm in "$OUT"/*.ppm; do
     magick "$ppm" "${ppm%.ppm}.png" && rm "$ppm"
   done

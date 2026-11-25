@@ -38,6 +38,20 @@ constexpr BlockGlyph block_glyphs[] = {
     {'9', {0x0E, 0x11, 0x11, 0x0F, 0x01, 0x02, 0x0C}},
     {'A', {0x0E, 0x11, 0x11, 0x1F, 0x11, 0x11, 0x11}},
     {'D', {0x1E, 0x11, 0x11, 0x11, 0x11, 0x11, 0x1E}},
+    {'E', {0x1F, 0x10, 0x10, 0x1E, 0x10, 0x10, 0x1F}},
+    {'I', {0x0E, 0x04, 0x04, 0x04, 0x04, 0x04, 0x0E}},
+    {'N', {0x11, 0x19, 0x15, 0x13, 0x11, 0x11, 0x11}},
+    {'S', {0x0F, 0x10, 0x10, 0x0E, 0x01, 0x01, 0x1E}},
+    {'T', {0x1F, 0x04, 0x04, 0x04, 0x04, 0x04, 0x04}},
+    {'W', {0x11, 0x11, 0x11, 0x15, 0x15, 0x15, 0x0A}},
+    {'-', {0x00, 0x00, 0x00, 0x1F, 0x00, 0x00, 0x00}},
+};
+
+// 3x5 digits, one byte per row, bit 2 = leftmost column.
+constexpr uint8_t tiny_digits[3][5] = {
+    {0x00, 0x00, 0x00, 0x00, 0x00},
+    {0x02, 0x06, 0x02, 0x02, 0x07},  // 1
+    {0x06, 0x01, 0x02, 0x04, 0x07},  // 2
 };
 
 const BlockGlyph *find_block_glyph(char c) {
@@ -83,27 +97,40 @@ int measure(const BlockFont &font, std::string_view text) {
   if (text.empty()) {
     return 0;
   }
-  return static_cast<int>(text.size()) * (font.glyph_width + font.gap) - font.gap;
+  return static_cast<int>(text.size()) * (font.glyph_width() + font.gap) - font.gap;
 }
 
 void draw_text(const BlockFont &font, std::string_view text, int x, int y, Rgb color) {
   for (const char c : text) {
     if (const BlockGlyph *glyph = find_block_glyph(c)) {
-      // Source pixel (col, row) covers [col*w/5, (col+1)*w/5) etc., so any
-      // glyph size is filled edge to edge without gaps.
+      // Source row r covers [r*h/7, (r+1)*h/7) so any height is filled edge
+      // to edge; columns use the font's own widths.
       for (int row = 0; row < 7; row++) {
         const int top = y + row * font.glyph_height / 7;
         const int bottom = y + (row + 1) * font.glyph_height / 7;
+        int left = x;
         for (int col = 0; col < 5; col++) {
           if (glyph->rows[row] & (0x10 >> col)) {
-            const int left = x + col * font.glyph_width / 5;
-            const int right = x + (col + 1) * font.glyph_width / 5;
-            fill_rect(left, top, right - left, bottom - top, color);
+            fill_rect(left, top, font.column_widths[col], bottom - top, color);
           }
+          left += font.column_widths[col];
         }
       }
     }
-    x += font.glyph_width + font.gap;
+    x += font.glyph_width() + font.gap;
+  }
+}
+
+void draw_tiny_digit(int digit, int x, int y, Rgb color) {
+  if (digit < 1 || digit > 2) {
+    return;
+  }
+  for (int row = 0; row < 5; row++) {
+    for (int col = 0; col < 3; col++) {
+      if (tiny_digits[digit][row] & (0x04 >> col)) {
+        fill_rect(x + col, y + row, 1, 1, color);
+      }
+    }
   }
 }
 

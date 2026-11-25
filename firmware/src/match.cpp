@@ -53,6 +53,7 @@ void Match::point(Team team) {
     return;
   }
   push_history();
+  state_.game_points++;
 
   const int t = index(team);
   const int o = index(other(team));
@@ -65,8 +66,10 @@ void Match::point(Team team) {
       win_game(team);
       return;
     }
-    // The first tiebreak serve is a single point, then two each.
+    // The first tiebreak serve is a single point, then two each, continuing
+    // the A1, B1, A2, B2 rotation.
     if ((state_.points[0] + state_.points[1]) % 2 == 1) {
+      state_.next_player[index(state_.server)] ^= 1;
       state_.server = other(state_.server);
     }
     return;
@@ -93,11 +96,18 @@ void Match::win_game(Team team) {
 
   state_.games[t][set]++;
   state_.points[0] = state_.points[1] = 0;
+  state_.game_points = 0;
   state_.tiebreak = false;
 
-  // Serve alternates every game. After a tiebreak, the team that received
+  // Serve alternates every game, and the team that served switches player
+  // for its next service game. After a tiebreak, the team that received
   // first in the tiebreak serves the next game.
-  state_.server = was_tiebreak ? other(state_.tiebreak_first_server) : other(state_.server);
+  if (was_tiebreak) {
+    state_.server = other(state_.tiebreak_first_server);
+  } else {
+    state_.next_player[index(state_.server)] ^= 1;
+    state_.server = other(state_.server);
+  }
 
   const int mine = state_.games[t][set];
   const int theirs = state_.games[o][set];
@@ -117,7 +127,33 @@ void Match::win_game(Team team) {
   }
 }
 
-score::Display to_display(const State &state) {
+void Match::swap_server_player() {
+  if (state_.finished) {
+    return;
+  }
+  push_history();
+  state_.next_player[index(state_.server)] ^= 1;
+}
+
+void Match::swap_serving_team() {
+  if (state_.finished) {
+    return;
+  }
+  push_history();
+  state_.server = other(state_.server);
+  if (state_.tiebreak && state_.game_points == 0) {
+    state_.tiebreak_first_server = state_.server;
+  }
+}
+
+score::Side serve_side(const State &state, const Rules &rules) {
+  if (rules.golden_point && !state.tiebreak && state.points[0] == forty && state.points[1] == forty) {
+    return score::Side::Either;
+  }
+  return state.game_points % 2 == 0 ? score::Side::Right : score::Side::Left;
+}
+
+score::Display to_display(const State &state, const Rules &rules) {
   static const char *const regular[] = {"0", "15", "30", "40", "AD"};
 
   score::Display display{};
@@ -136,6 +172,8 @@ score::Display to_display(const State &state) {
   }
   display.current_set = state.current_set;
   display.server = state.server;
+  display.server_player = state.finished ? 0 : state.next_player[index(state.server)] + 1;
+  display.serve_side = serve_side(state, rules);
   return display;
 }
 

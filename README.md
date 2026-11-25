@@ -35,6 +35,10 @@ On the board:
 - **Button A / B** score a point for team A / B (same as the watch).
 - **Hold A while powering up** to run the panel test patterns.
 - The divider turns blue while the watch is connected.
+- The serving player (1/2, yellow) sits at the outer edge of the serving
+  team's half: top = serve from the right, bottom = from the left, both =
+  golden point, receivers choose.
+- A short animation plays after each game, a longer one after each set.
 - Logs: `cat /dev/serial/by-id/usb-Raspberry_Pi_Pico_*` (BLE events, commands).
 
 Host checks (no hardware needed): `firmware/tests/run.sh` runs the scoring and
@@ -51,6 +55,7 @@ protocol unit tests; `firmware/tools/preview.sh` renders the layout to PNGs.
 | `src/scoreboard_view.*` | Score layout (one 16px row per team) |
 | `src/score.hpp` | What the panel displays |
 | `src/demo_states.hpp` | Sample scores for the layout preview |
+| `src/animations.*` | Game and set celebrations |
 | `src/diagnostics.*` | Panel test patterns |
 
 The Hub75 driver must start before the CYW43 radio: it claims PIO0 state
@@ -65,8 +70,15 @@ and displays the state it gets back.
 | | UUID | |
 | --- | --- | --- |
 | Service | `cef10001-7c11-4556-82d9-c57138290446` | |
-| Command | `cef10002-…` | write, 1 byte: `01` point A, `02` point B, `03` undo, `04` new match |
-| State | `cef10003-…` | read + notify, 11 bytes (layout in `firmware/src/protocol.hpp`) |
+| Command | `cef10002-…` | write, 1 byte: `01` point A, `02` point B, `03` undo, `04` new match, `05` other player serves, `06` other team serves |
+| State | `cef10003-…` | read + notify, 13 bytes (layout in `firmware/src/protocol.hpp`) |
+
+Serving rules: each game is served by one player, starting from the right and
+switching sides every point (also through deuce). Teams alternate games and
+each team alternates its two players (A1, B1, A2, B2). In the tiebreak the
+first server serves one point, then each following server two (left, then
+right). With golden point the receivers choose the side at 40-40. Teams may
+change their serving order each set: use the watch menu to correct it.
 
 `tools/ble-client/padel_client.py` (needs `pip install bleak`) stands in for
 the watch from a PC: `padel_client.py a a b undo` sends commands and prints
@@ -74,8 +86,16 @@ each score update.
 
 ## Watch app
 
-Controls: **UP** point A, **DOWN** point B, **START** undo, **hold UP** (menu)
-new match, **tap** left/right half for a point, **BACK** exit.
+Controls: **UP** point A, **DOWN** point B, **START** undo, **tap** left/right
+half for a point, **BACK** exit. **Hold UP** opens the match menu: other
+player / other team serves, new match, start / save / discard activity.
+
+The first point starts recording a padel activity (sport racket / padel). The
+score goes into the FIT file: points and games charts, one lap per set, final
+score, sets and winner in the summary. Finishing the match asks to save;
+leaving the app saves. Garmin Connect only shows these fields for apps
+installed from the Connect IQ store, so publish it as a private beta
+(`watch/store/listing.md`); the data is in the FIT file either way.
 
 Needs the Connect IQ SDK (via the SDK Manager) and a developer key at
 `~/.garmin/developer_key.der`. On Fedora the SDK Manager and simulator need
@@ -86,7 +106,7 @@ toolbox create --distro ubuntu --release 22.04 ciq
 toolbox run -c ciq sudo apt-get install -y libwebkit2gtk-4.0-37 libjpeg8 libusb-1.0-0 libsecret-1-0
 ```
 
-- `scripts/build-watch.sh` — build for the fēnix 8 47mm
+- `scripts/build-watch.sh` — build for the fēnix 8 47mm (`--package` for the store .iq)
 - `scripts/simulator.sh` — start the simulator (then run from VS Code or `monkeydo`)
 - `scripts/sideload.sh` — copy to the watch over MTP; unplug to install
 

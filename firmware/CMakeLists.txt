@@ -24,6 +24,7 @@ add_executable(${NAME}
     src/match.cpp
     src/protocol.cpp
     src/ble_link.cpp
+    src/animations.cpp
 )
 
 target_include_directories(${NAME} PRIVATE ${CMAKE_CURRENT_LIST_DIR}/src)

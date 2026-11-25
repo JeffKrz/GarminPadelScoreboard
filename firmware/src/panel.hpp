@@ -44,18 +44,26 @@ int measure(const Font &font, std::string_view text);
 // Draws `text` with its top-left corner at (x, y); returns the width drawn.
 int draw_text(const Font &font, std::string_view text, int x, int y, Rgb color);
 
-// --- Block digits (panel_text.cpp) -------------------------------------------
+// --- Block font (panel_text.cpp) ---------------------------------------------
 //
-// A 5x7 pixel font for 0-9, A and D, stretched to any glyph size so the
-// score can fill the panel. Unknown characters draw as blanks.
+// A 5x7 pixel font (0-9, A, D, E, I, N, S, T, W, '-') stretched so the score
+// can fill the panel. Each source column gets its own width, so outer strokes
+// can stay thick when the glyph is narrow. Unknown characters draw as blanks.
 
 struct BlockFont {
-  int glyph_width;
+  int column_widths[5];
   int glyph_height;
   int gap;
+
+  constexpr int glyph_width() const {
+    return column_widths[0] + column_widths[1] + column_widths[2] + column_widths[3] + column_widths[4];
+  }
 };
 
 int measure(const BlockFont &font, std::string_view text);
 void draw_text(const BlockFont &font, std::string_view text, int x, int y, Rgb color);
+
+// A 3x5 digit (1 or 2) for the serving player.
+void draw_tiny_digit(int digit, int x, int y, Rgb color);
 
 }  // namespace panel

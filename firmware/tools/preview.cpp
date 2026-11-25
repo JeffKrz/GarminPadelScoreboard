@@ -7,6 +7,7 @@
 #include <cstring>
 #include <string>
 
+#include "animations.hpp"
 #include "demo_states.hpp"
 #include "panel.hpp"
 #include "scoreboard_view.hpp"
@@ -64,8 +65,40 @@ bool write_ppm(const std::string &path) {
 
 }  // namespace
 
+// Renders an animation as numbered frames <name>_NNN.ppm, every `step_ms`.
+bool write_animation(const std::string &out_dir, const std::string &name,
+                     const animations::Params &params, int step_ms) {
+  const int duration = animations::duration_ms(params.kind);
+  for (int t = 0, frame = 0; t < duration; t += step_ms, frame++) {
+    animations::draw(params, t);
+    char suffix[16];
+    snprintf(suffix, sizeof(suffix), "_%03d.ppm", frame);
+    if (!write_ppm(out_dir + "/" + name + suffix)) {
+      return false;
+    }
+  }
+  printf("%s/%s_*.ppm\n", out_dir.c_str(), name.c_str());
+  return true;
+}
+
 int main(int argc, char **argv) {
   const std::string out_dir = argc > 1 ? argv[1] : ".";
+  constexpr int step_ms = 40;  // 25 fps
+
+  animations::Params game;
+  game.kind = animations::Kind::Game;
+  game.winner = score::Team::B;
+  game.games[0] = 4;
+  game.games[1] = 3;
+  animations::Params set;
+  set.kind = animations::Kind::Set;
+  set.winner = score::Team::A;
+  set.games[0] = 6;
+  set.games[1] = 4;
+  if (!write_animation(out_dir, "anim_game", game, step_ms) ||
+      !write_animation(out_dir, "anim_set", set, step_ms)) {
+    return 1;
+  }
   for (int i = 0; i < demo::count; i++) {
     scoreboard_view::draw(demo::states[i]);
     const std::string path = out_dir + "/state" + std::to_string(i) + ".ppm";
