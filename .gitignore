@@ -4,3 +4,4 @@ bin/
 *.iq
 *.der
 *.pem
+firmware/build/

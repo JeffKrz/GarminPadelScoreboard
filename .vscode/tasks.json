@@ -1,0 +1,29 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Firmware: build and flash Interstate 75W",
+			"type": "shell",
+			"command": "bash",
+			"args": [
+				"-lc",
+				"cd \"${workspaceFolder}/firmware/build\" && source ../ci/cpp.sh && ci_cmake_build && picotool load -f -x padel-scoreboard.uf2"
+			],
+			"problemMatcher": ["$gcc"],
+			"group": "build"
+		},
+		{
+			"label": "Watch: build",
+			"type": "shell",
+			"command": "${workspaceFolder}/scripts/build-watch.sh",
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Watch: sideload to fenix 8",
+			"type": "shell",
+			"command": "${workspaceFolder}/scripts/build-watch.sh && ${workspaceFolder}/scripts/sideload.sh",
+			"problemMatcher": []
+		}
+	]
+}
