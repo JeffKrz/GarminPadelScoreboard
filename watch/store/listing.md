@@ -1,18 +1,17 @@
 # Connect IQ store listing (private beta)
 
-Upload `watch/bin/PadelScore.iq` (build it with `scripts/build-watch.sh --package`)
+Upload `watch/bin/PadLED.iq` (build it with `scripts/build-watch.sh --package`)
 at https://apps.garmin.com/developer/upload and tick **Beta app**, so only
 your account can see and install it.
 
 - **Type:** Device app
-- **Title:** Padel Scoreboard Remote
-  (the store already has an unrelated app called "Padel Score")
+- **Title:** PadLED
 - **Category:** Sports / Fitness
 - **Icon:** `watch/store/icon-500.png`
 
 ## Description
 
-Remote control for a DIY padel scoreboard (Interstate 75W / Pico 2 W with a
+PadLED: remote control for a DIY padel LED scoreboard (Interstate 75W / Pico 2 W with a
 Hub75 LED panel) over Bluetooth LE.
 
 - UP / DOWN: point for team A / B; START: undo; tap a half: point for that team

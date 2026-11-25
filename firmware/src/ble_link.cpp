@@ -4,7 +4,7 @@
 #include <cstring>
 
 #include "btstack.h"
-#include "padel_scoreboard.h"  // Generated from padel_scoreboard.gatt.
+#include "padled.h"  // Generated from padled.gatt.
 #include "pico/cyw43_arch.h"
 #include "protocol.hpp"
 
@@ -22,17 +22,17 @@ constexpr uint16_t state_cccd_handle =
 constexpr uint8_t service_uuid_le[16] = {0x46, 0x04, 0x29, 0x38, 0x71, 0xc5, 0xd9, 0x82,
                                          0x56, 0x45, 0x11, 0x7c, 0x01, 0x00, 0xf1, 0xce};
 
-// Flags + complete list of 128-bit service UUIDs + shortened name: 31 bytes max.
+// Flags + complete list of 128-bit service UUIDs + name: 31 bytes max.
 uint8_t adv_data[] = {
     0x02, BLUETOOTH_DATA_TYPE_FLAGS, 0x06,
     0x11, BLUETOOTH_DATA_TYPE_COMPLETE_LIST_OF_128_BIT_SERVICE_CLASS_UUIDS,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  // filled in init()
-    0x06, BLUETOOTH_DATA_TYPE_SHORTENED_LOCAL_NAME, 'P', 'a', 'd', 'e', 'l',
+    0x07, BLUETOOTH_DATA_TYPE_COMPLETE_LOCAL_NAME, 'P', 'a', 'd', 'L', 'E', 'D',
 };
 static_assert(sizeof(adv_data) <= 31, "advertising data too long");
 
 const uint8_t scan_response[] = {
-    0x0b, BLUETOOTH_DATA_TYPE_COMPLETE_LOCAL_NAME, 'P', 'a', 'd', 'e', 'l', 'S', 'c', 'o', 'r', 'e',
+    0x07, BLUETOOTH_DATA_TYPE_COMPLETE_LOCAL_NAME, 'P', 'a', 'd', 'L', 'E', 'D',
 };
 
 CommandHandler command_handler = nullptr;
@@ -49,7 +49,7 @@ void start_advertising() {
   gap_advertisements_set_data(sizeof(adv_data), adv_data);
   gap_scan_response_set_data(sizeof(scan_response), const_cast<uint8_t *>(scan_response));
   gap_advertisements_enable(1);
-  printf("ble: advertising as PadelScore\n");
+  printf("ble: advertising as PadLED\n");
 }
 
 void request_notify() {

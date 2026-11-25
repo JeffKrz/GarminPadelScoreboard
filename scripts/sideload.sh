@@ -1,6 +1,6 @@
 #!/bin/bash
 # Wait for the watch in MTP mode, then copy the .prg into GARMIN/Apps.
-PRG="${1:-$(dirname "$0")/../watch/bin/PadelScore.prg}"
+PRG="${1:-$(dirname "$0")/../watch/bin/PadLED.prg}"
 for i in $(seq 1 300); do
   ROOT=$(gio mount -li 2>/dev/null | grep -o 'mtp://091e_[0-9a-f]*_[0-9a-f]*/' | head -1)
   if [ -n "$ROOT" ]; then

@@ -168,7 +168,7 @@ class ScoreLink extends BluetoothLowEnergy.BleDelegate {
             }
         }
         var name = result.getDeviceName();
-        return name != null && name.find("Padel") == 0;
+        return name != null && name.find("PadLED") == 0;
     }
 
     private function resetGatt() as Void {

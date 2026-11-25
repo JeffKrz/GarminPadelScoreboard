@@ -1,6 +1,6 @@
-# Garmin Padel Scoreboard
+# PadLED
 
-A padel scoreboard on a 64x32 Hub75 LED panel, driven by a Pimoroni
+PadLED is a padel scoreboard on a 64x32 Hub75 LED panel, driven by a Pimoroni
 Interstate 75W (RP2350 / Pico 2 W) and controlled from a Garmin fēnix 8 over
 Bluetooth LE.
 
@@ -22,7 +22,7 @@ source ../ci/cpp.sh
 ci_prepare_all        # clones Pico SDK 2.1.1 + pimoroni-pico into build/
 ci_cmake_configure
 ci_cmake_build
-picotool load -f -x padel-scoreboard.uf2
+picotool load -f -x padled.uf2
 ```
 
 The first flash needs BOOTSEL (hold it while plugging in USB); after that the
@@ -50,7 +50,7 @@ protocol unit tests; `firmware/tools/preview.sh` renders the layout to PNGs.
 | `src/match.*` | Padel scoring rules and undo history |
 | `src/protocol.*` | BLE command/state encoding |
 | `src/ble_link.*` | BTstack GATT server, advertising |
-| `src/padel_scoreboard.gatt` | GATT database (compiled to a header) |
+| `src/padled.gatt` | GATT database (compiled to a header) |
 | `src/panel.*` | Hub75 panel, frame buffer and text helpers |
 | `src/scoreboard_view.*` | Score layout (one 16px row per team) |
 | `src/score.hpp` | What the panel displays |
@@ -63,7 +63,7 @@ machines 0 and 1 and the radio takes what is left.
 
 ## Bluetooth link
 
-The scoreboard is a BLE peripheral advertising as `PadelScore`; the watch
+The scoreboard is a BLE peripheral advertising as `PadLED`; the watch
 connects as the central. The Pico holds the score; the watch sends commands
 and displays the state it gets back.
 

@@ -8,7 +8,7 @@ KEY=~/.garmin/developer_key.der
 cd "$(dirname "$0")/../watch"
 mkdir -p bin
 if [ "$1" = "--package" ]; then
-  "$SDK/bin/monkeyc" -e -r -f monkey.jungle -y "$KEY" -o bin/PadelScore.iq -l 3 -w
+  "$SDK/bin/monkeyc" -e -r -f monkey.jungle -y "$KEY" -o bin/PadLED.iq -l 3 -w
 else
-  "$SDK/bin/monkeyc" -f monkey.jungle -d "${1:-fenix847mm}" -y "$KEY" -o bin/PadelScore.prg -l 3 -w
+  "$SDK/bin/monkeyc" -f monkey.jungle -d "${1:-fenix847mm}" -y "$KEY" -o bin/PadLED.prg -l 3 -w
 fi

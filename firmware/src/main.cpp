@@ -94,9 +94,9 @@ int main() {
     diagnostics::run();
   }
 
-  printf("padel-scoreboard: started\n");
+  printf("padled: started\n");
   if (!ble_link::init(on_command)) {
-    printf("padel-scoreboard: running without Bluetooth\n");
+    printf("padled: running without Bluetooth\n");
   }
 
   bool was_linked = false;

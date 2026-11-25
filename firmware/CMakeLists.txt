@@ -4,7 +4,7 @@ cmake_minimum_required(VERSION 3.12)
 set(PICO_PLATFORM rp2350-arm-s)
 set(PICO_BOARD pico2_w)
 
-set(NAME padel-scoreboard)
+set(NAME padled)
 
 include(pimoroni_pico_import.cmake)
 include(pico_sdk_import.cmake)
@@ -46,8 +46,8 @@ target_link_libraries(${NAME}
     pico_btstack_cyw43
 )
 
-# padel_scoreboard.h (ATT database + handle names) from the .gatt file.
-pico_btstack_make_gatt_header(${NAME} PRIVATE "${CMAKE_CURRENT_LIST_DIR}/src/padel_scoreboard.gatt")
+# padled.h (ATT database + handle names) from the .gatt file.
+pico_btstack_make_gatt_header(${NAME} PRIVATE "${CMAKE_CURRENT_LIST_DIR}/src/padled.gatt")
 
 pico_add_extra_outputs(${NAME})
 

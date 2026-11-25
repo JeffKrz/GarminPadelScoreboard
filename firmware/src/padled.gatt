@@ -1,10 +1,10 @@
 PRIMARY_SERVICE, GAP_SERVICE
-CHARACTERISTIC, GAP_DEVICE_NAME, READ, "PadelScore"
+CHARACTERISTIC, GAP_DEVICE_NAME, READ, "PadLED"
 
 PRIMARY_SERVICE, GATT_SERVICE
 CHARACTERISTIC, GATT_DATABASE_HASH, READ,
 
-// Padel scoreboard service; see protocol.hpp for the byte layout.
+// PadLED scoreboard service; see protocol.hpp for the byte layout.
 PRIMARY_SERVICE, cef10001-7c11-4556-82d9-c57138290446
 // Command: one byte, written by the watch.
 CHARACTERISTIC, cef10002-7c11-4556-82d9-c57138290446, WRITE | WRITE_WITHOUT_RESPONSE | DYNAMIC,

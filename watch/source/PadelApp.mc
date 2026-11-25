@@ -15,7 +15,7 @@ class PadelApp extends Application.AppBase {
     }
 
     function onStart(state as Dictionary?) as Void {
-        System.println("Padel Score started");
+        System.println("PadLED started");
         _link.start();
     }
 
