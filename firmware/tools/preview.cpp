@@ -99,6 +99,18 @@ int main(int argc, char **argv) {
       !write_animation(out_dir, "anim_set", set, step_ms)) {
     return 1;
   }
+  // Glyph sheet: every score-font character at scoreboard size, 4 per frame.
+  const char *const sheets[] = {"0123", "4567", "89AD", "SETW", "IN-"};
+  constexpr panel::ScoreFont sheet_font{13, 24, 3.2f, 3};
+  for (int i = 0; i < 5; i++) {
+    panel::clear();
+    panel::draw_text(sheet_font, sheets[i], 2, 4, {255, 255, 255});
+    const std::string path = out_dir + "/glyphs" + std::to_string(i) + ".ppm";
+    if (!write_ppm(path)) {
+      return 1;
+    }
+  }
+
   for (int i = 0; i < demo::count; i++) {
     scoreboard_view::draw(demo::states[i]);
     const std::string path = out_dir + "/state" + std::to_string(i) + ".ppm";

@@ -18,9 +18,9 @@ constexpr Rgb white{255, 255, 255};
 constexpr Rgb gold{255, 200, 0};
 
 // Big text: 13px wide, 21px tall glyphs; "SET" and "6-4" are 43px wide.
-constexpr panel::BlockFont big_font{{3, 2, 3, 2, 3}, 21, 2};
+constexpr panel::ScoreFont big_font{13, 21, 3.0f, 2};
 // Score digits during the game animation: same shape as the scoreboard.
-constexpr panel::BlockFont score_font{{3, 2, 3, 2, 3}, 24, 2};
+constexpr panel::ScoreFont score_font{13, 24, 3.2f, 2};
 
 Rgb scale(Rgb c, float f) {
   if (f < 0) f = 0;
@@ -125,7 +125,7 @@ void draw_game(const Params &p, int t) {
   snprintf(a, sizeof(a), "%u", p.games[0]);
   snprintf(b, sizeof(b), "%u", p.games[1]);
   const int grow = st < 150 ? st * score_font.glyph_height / 150 : score_font.glyph_height;
-  panel::BlockFont font = score_font;
+  panel::ScoreFont font = score_font;
   font.glyph_height = grow < 7 ? 7 : grow;
   const int y = (panel::height - font.glyph_height) / 2;
   const int dash_w = score_font.glyph_width();

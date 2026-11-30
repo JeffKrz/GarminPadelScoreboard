@@ -20,9 +20,8 @@ constexpr int points_width = half_width - strip_width - 1;
 constexpr int points_left[2] = {half_left[0] + strip_width + 1, half_left[1]};
 constexpr int strip_left[2] = {half_left[0], panel::width - strip_width};
 
-// Two 13px glyphs plus a 1px gap fill the 27px points area; the 3px outer
-// columns keep the vertical strokes as thick as the horizontal ones.
-constexpr panel::BlockFont points_font{{3, 2, 3, 2, 3}, 24, 1};
+// Two 13px glyphs plus a 1px gap fill the 27px points area.
+constexpr panel::ScoreFont points_font{13, 24, 3.2f, 1};
 static_assert(2 * points_font.glyph_width() + points_font.gap == points_width, "points must fit");
 constexpr int points_y = 0;
 constexpr int serve_top_y = 0;                                   // serving from the right
