@@ -27,7 +27,7 @@ picotool load -f -x padled.uf2
 
 The first flash needs BOOTSEL (hold it while plugging in USB); after that the
 firmware's USB serial lets `picotool -f` reboot the board itself. In VS Code,
-**Terminal → Run Build Task → Firmware: build and flash Interstate 75W** does
+**Terminal → Run Build Task → PadLED: build and flash panel firmware** does
 the same.
 
 On the board:

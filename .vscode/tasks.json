@@ -2,25 +2,25 @@
 	"version": "2.0.0",
 	"tasks": [
 		{
-			"label": "Firmware: build and flash Interstate 75W",
+			"label": "PadLED: build and flash panel firmware",
 			"type": "shell",
 			"command": "bash",
 			"args": [
 				"-lc",
-				"cd \"${workspaceFolder}/firmware/build\" && source ../ci/cpp.sh && ci_cmake_build && picotool load -f -x padled.uf2"
+				"cd \"${workspaceFolder}/firmware/build\" && source ../ci/cpp.sh && ci_cmake_build && picotool load -f -v -x padled.uf2"
 			],
 			"problemMatcher": ["$gcc"],
 			"group": "build"
 		},
 		{
-			"label": "Watch: build",
+			"label": "PadLED: build watch app",
 			"type": "shell",
 			"command": "${workspaceFolder}/scripts/build-watch.sh",
 			"problemMatcher": [],
 			"group": "build"
 		},
 		{
-			"label": "Watch: sideload to fenix 8",
+			"label": "PadLED: sideload watch app to fenix 8",
 			"type": "shell",
 			"command": "${workspaceFolder}/scripts/build-watch.sh && ${workspaceFolder}/scripts/sideload.sh",
 			"problemMatcher": []
