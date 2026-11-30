@@ -112,7 +112,7 @@ int main(int argc, char **argv) {
   }
 
   for (int i = 0; i < demo::count; i++) {
-    scoreboard_view::draw(demo::states[i]);
+    scoreboard_view::draw(demo::states[i], i % 2 == 0);
     const std::string path = out_dir + "/state" + std::to_string(i) + ".ppm";
     if (!write_ppm(path)) {
       fprintf(stderr, "cannot write %s\n", path.c_str());

@@ -34,7 +34,7 @@ On the board:
 
 - **Button A / B** score a point for team A / B (same as the watch).
 - **Hold A while powering up** to run the panel test patterns.
-- The divider turns blue while the watch is connected.
+- A small blue dot at the bottom centre shows the watch is connected.
 - The serving player (1/2, yellow) sits at the outer edge of the serving
   team's half: top = serve from the right, bottom = from the left, both =
   golden point, receivers choose.

@@ -105,7 +105,7 @@ bool build_glyph(char c, float w, float h, Path &p) {
       p.line(0, h * 0.66f, w, h * 0.66f);
       return true;
     case '5': {
-      const float cy = h * 0.66f, ry = h * 0.34f;
+      const float cy = h * 0.69f, ry = h * 0.31f;
       p.line(w, 0, w * 0.06f, 0);
       p.line(w * 0.06f, 0, w * 0.02f, h * 0.45f);
       p.arc(r, cy, r, ry, 212, 515);
@@ -113,7 +113,8 @@ bool build_glyph(char c, float w, float h, Path &p) {
     }
     case '6':
     case '9': {
-      const float cy = h * 0.66f, ry = h * 0.34f;
+      // A low, flat bowl keeps the hook clear of it even at 7px tall.
+      const float cy = h * 0.71f, ry = h * 0.29f;
       p.arc(r, cy, r, ry, 0, 360);
       p.line(0, cy, 0, r);
       p.arc(r, r, r, r, 180, 325);
