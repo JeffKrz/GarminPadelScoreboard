@@ -1,0 +1,29 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "PadLED: build and flash panel firmware",
+			"type": "shell",
+			"command": "bash",
+			"args": [
+				"-lc",
+				"cd \"${workspaceFolder}/firmware/build\" && source ../ci/cpp.sh && ci_cmake_build && picotool load -f -v -x padled.uf2"
+			],
+			"problemMatcher": ["$gcc"],
+			"group": "build"
+		},
+		{
+			"label": "PadLED: build watch app",
+			"type": "shell",
+			"command": "${workspaceFolder}/scripts/build-watch.sh",
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "PadLED: sideload watch app to fenix 8",
+			"type": "shell",
+			"command": "${workspaceFolder}/scripts/build-watch.sh && ${workspaceFolder}/scripts/sideload.sh",
+			"problemMatcher": []
+		}
+	]
+}
